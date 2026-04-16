@@ -19,6 +19,6 @@ The Curity Identity Server provides multiple extensibility mechanisms:
 - **Event Listeners** – react to server events such as logins or account creation  
 - **Plugins (Java/Kotlin)** – advanced extensions using the SDK  
 
-Scripts in this repository primarily target the scripting layer, which allows rapid iteration without server restarts in many cases.  [oai_citation:0‡Curity](https://curity.io/docs/identity-server/facilities/event-listeners/)
+Scripts in this repository primarily target the scripting layer, which allows rapid iteration without server restarts in many cases.  [Curity](https://curity.io/docs/identity-server/facilities/event-listeners/)
 
 ---
