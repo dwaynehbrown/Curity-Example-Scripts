@@ -1,5 +1,8 @@
-var listeners = {
+/**
+* @param {se.curity.identityserver.procedures.context.EventListenerProcedureContext} context
+*/
 
+var listeners = {
   AccessTokenAuthenticationEvent: logEvent,
   AccessTokenOAuthEvent: logEvent,
   AccountCreatedScimEvent: logEvent,
@@ -76,26 +79,22 @@ var listeners = {
   UserAuthenticationEvent: logEvent,
   UserConsentedOAuthEvent: logEvent,
   UserInfoOAuthEvent: logEvent
-
 };
 
 function logEvent(context, event) {
-
-//   var eventName = event.getClass().getSimpleName();
-
-
     try {
-
-       
         var eventName = event.getClass().getSimpleName();
         logger.info("CURITY_EVENT " + eventName);
 
+        // get the actual web service client from the context / configured binding
+        // https://curity.io/docs/identity-server/procedures-api/interfaces/se.curity.identityserver.procedures.services.ScriptWebServiceClient.html
+        var wsClient = context.getWebServiceClient();   
 
         var audit = null;
 
         var sessionId = null;
         var user = null;
-        var client = null;
+        var auditClient = null;
         var resource = null;
         var authenticatedSubject = null;
         var authenticatedClient = null;
@@ -109,7 +108,6 @@ function logEvent(context, event) {
         }
 
         if (audit != null) {
-
             if (audit.getSession) {
                 sessionId = audit.getSession();
             }
@@ -119,10 +117,10 @@ function logEvent(context, event) {
             }
 
             if (audit.getClient) {
-                client = audit.getClient();
+                auditClient = audit.getClient();
             }
 
-            if (!client && audit.getAuthenticatedClient) {
+            if (!auditClient && audit.getAuthenticatedClient) {
                 authenticatedClient = audit.getAuthenticatedClient();
             }
 
@@ -149,13 +147,12 @@ function logEvent(context, event) {
             if (audit.getScopes) {
                 scopes = audit.getScopes();
             }
-
         }
 
-        logger.info(JSON.stringify({
+        var out = JSON.stringify({
             event: eventName,
             user: user,
-            client: client,
+            client: auditClient,
             authenticatedClient: authenticatedClient,
             authenticatedSubject: authenticatedSubject,
             resource: resource,
@@ -164,14 +161,20 @@ function logEvent(context, event) {
             authenticator: authenticator,
             session: sessionId,
             scopes: scopes
-        }));
+        });
+
+        logger.info(out);
+
+        wsClient.post({
+            body: out,
+            headers: {
+                "Content-Type": "application/json"
+            }
+        });
 
     } catch (e) {
-
         logger.error("curity.listener.error " + e);
-
     }
-
 }
 
 listeners;
